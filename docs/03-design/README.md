@@ -32,7 +32,7 @@
 | DS-07 | 스캔 화면 상태는 탭을 옮겨도 유지한다 (`ScanViewModel`을 `ContentView`가 보유) | `ContentView.swift` |
 | DS-08 | 길게 누르거나 복사 버튼으로 표제어를 복사하고 토스트로 알린다 | `ScanResultView.swift`, `WordDetailView.swift` |
 | VD-01 | 토스 스타일: 밝은 회색 배경, 흰 카드, 파란 포인트 색 | `Kanjiyomi/DesignSystem/Colors.swift` |
-| VD-02 | 라이트 모드 고정. 영역 선택 화면만 다크 | `ContentView.swift`, `RegionSelectView.swift` |
+| VD-02 | ~~라이트 모드 고정~~ → VD-06으로 대체. 영역 선택 화면만 다크 고정 | `ContentView.swift`, `RegionSelectView.swift` |
 | VD-03 | 글꼴은 시스템 글꼴만 쓴다 | `Kanjiyomi/DesignSystem/Typography.swift` |
 | VD-04 | 앱 아이콘은 최초 확대안에서 약 10% 축소한다. 스캐너 프레임은 정중앙의 정사각형으로 배치하고, 상하좌우 바깥 여백을 동일하게 둔다 (사용자 수정, 2026-10-15) | `Kanjiyomi/Assets.xcassets/AppIcon.appiconset/Kanjiyomi-AppIcon.png` |
 | VD-05 | 런치스크린은 아이콘 배경에서 추출한 파란색 `#0274FD`로 화면 전체를 채우고, 동일한 앱 아이콘을 160×160pt로 정중앙에 표시한다. iOS 기본 런치스크린을 사용한다 (사용자 수정, 2026-10-15) | `Kanjiyomi/LaunchScreen.storyboard`, `Assets.xcassets/LaunchIcon.imageset/` |
@@ -66,7 +66,15 @@
 
 검증: 시뮬레이터 빌드 통과. iPhone 17 Pro(iOS 26.5)에서 설정 링크를 눌러 Safari에 전체 처리방침이 표시되는 것을 확인했다. 게시 URL HTTP 200 확인. 실기기는 미확인.
 
+## 디자인 리프레시 (2026-11-29)
+
+| ID | 결정 | 상태 |
+|---|---|---|
+| VD-06 | 시스템 외관(라이트/다크)을 따른다. `KYColor`는 라이트·다크 값을 함께 가진 동적 색이다. 다크에서는 카드 그림자 대신 1pt 구분선 테두리를 그린다. 토스트는 두 모드 모두 어두운 바탕 | 반영, 시뮬레이터 라이트·다크 확인 (명도 대비 수치 검사는 미실시) |
+| VD-07 | 버튼은 설명하는 글과 같은 행에 둔다. 전체 폭 버튼이 혼자 한 줄을 차지하지 않게 한다: 스캔 홈의 촬영·앨범은 한 행, 단어 상세의 저장/스캔 보기는 표제어 카드 안 저장 상태 행, 퀴즈 시작은 모드 카드 안 안내 문구 행, 퀴즈 "다음"은 판정 문구 행, 결과의 "다시 풀기/모드 선택"은 결과 카드 안 한 행. 온보딩 하단 버튼은 DS-17대로 유지. 작은 캡슐 버튼 `KYCompactButton`(터치 영역 최소 44pt)을 쓴다 | 반영 (2026-11-29 오너 승인) |
+| VD-08 | 점선 테두리를 쓰지 않는다. 영역 선택에서 그리는 중인 선은 흰 실선(열린 경로)으로 구분한다 | 반영 |
+
 ## 결정 대기
 
 - 오프라인 안내 (지금은 ChatGPT 오류 문구로만 드러남)
-- 다크 모드 지원
+- 다크 앱 아이콘·틴트 아이콘

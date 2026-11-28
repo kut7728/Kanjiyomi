@@ -20,7 +20,8 @@
 | 트리거 | `main` push, 모든 pull request |
 | 러너 | `macos-26` |
 | 체크아웃 | `actions/checkout@v5`, `lfs: false` (사전 DB는 LFS 포인터로 남는다) |
-| 명령 | `xcodebuild test -scheme Kanjiyomi -destination 'platform=iOS Simulator,name=iPhone 17 Pro' -only-testing:KanjiyomiTests CODE_SIGNING_ALLOWED=NO` |
+| 시뮬레이터 | 러너에서 실행 가능한 첫 iOS 시뮬레이터를 `-showdestinations`로 고른다. 없으면 `xcodebuild -downloadPlatform iOS` 후 iPhone 시뮬레이터를 만든다 (2026-11-28 러너 이미지에 시뮬레이터가 없어 고정 이름 지정이 실패함) |
+| 명령 | `xcodebuild test -scheme Kanjiyomi -destination "id=$SIM_ID" -only-testing:KanjiyomiTests CODE_SIGNING_ALLOWED=NO` |
 | 데이터 테스트 | `python3 -m unittest discover -s tools/tests -p 'test_*.py'` |
 | 결과 | 2026-10-04 첫 CI 실행 통과. 2026-10-15 한국어 사전 변경은 로컬 정상 사본과 LFS 포인터 사본에서 Swift 55개 통과 (원격 CI 미실행) |
 

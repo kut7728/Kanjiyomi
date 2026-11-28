@@ -51,6 +51,10 @@ README와 앱 설정의 오픈소스·라이선스 화면에 출처를 적었습
 | LFS 대역폭 | GitHub 무료 LFS 대역폭 한도 (미검증). CI는 LFS를 받지 않는다 ([06 테스트](../06-testing/test-strategy.md)) |
 | 사전 원본 주소 | 빌드 스크립트가 `http://`로 EDRDG에서 내려받는다. 앱 실행에는 영향 없음 |
 
+## 개선 제안
+
+- [improvement-proposals-2026-11-29.md](improvement-proposals-2026-11-29.md): 기능·UX·코드 품질·성능·배포 개선안과 비슷한 앱 비교 (제안, 미확정)
+
 ## 결정 대기
 
 - OpenAI 단가와 사용 한도 정책

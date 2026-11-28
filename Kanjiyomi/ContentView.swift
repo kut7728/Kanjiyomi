@@ -25,9 +25,6 @@ struct ContentView: View {
     var body: some View {
         tabs
             .tint(KYColor.primary)
-            // The palette is a fixed light theme, so dark mode would render titles white on
-            // light gray.
-            .preferredColorScheme(.light)
             .environment(scanRouter)
             .task { showOnboarding = !hasCompletedOnboarding }
             .fullScreenCover(isPresented: $showOnboarding) {
