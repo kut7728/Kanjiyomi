@@ -6,7 +6,7 @@
 
 | 종류 | 도구 | 위치 | 상태 |
 |---|---|---|---|
-| 단위 테스트 | Swift Testing | `KanjiyomiTests/` | 55개 (빈 `example()` 포함) |
+| 단위 테스트 | Swift Testing | `KanjiyomiTests/` | 59개 (빈 `example()` 포함, 2026-11-29 스키마·한국어 검색 4개 추가) |
 | 데이터 빌드 테스트 | Python unittest | `tools/tests/` | 5개, 작은 원본 fixture 사용 |
 | UI 테스트 | XCTest | `KanjiyomiUITests/` | 온보딩 회귀 2개: 완료·재실행·재열기·키 설정 이동·작은 화면의 전체 표시·가로 버튼. 기본 실행 성능·스크린샷 검증도 유지. CI 실행 대상에는 미포함 |
 | 수동 확인 | 시뮬레이터, 실기기 | — | [scenarios.md](scenarios.md)의 수동 항목 |
@@ -35,7 +35,8 @@
 | 가나 → 한글 발음 | `KanaRomanizerTests.swift` |
 | 사진 좌표 변환·확대·이동, 영역 선택, 영역 필터 | `RegionSelectionTests.swift` |
 | 패턴 동기화, 스캔 연결 정리 (메모리 전용 SwiftData) | `StoreTests.swift` |
-| 한국어 사전 정확 조회·누락·손상, 검색/관련 단어, 캐시 갱신·ChatGPT 분리 | `DictionaryTests.swift` (임시 SQLite와 메모리 SwiftData) |
+| 한국어 사전 정확 조회·누락·손상, 검색/관련 단어, 한국어 뜻 검색·순위, 캐시 갱신·ChatGPT 분리 | `DictionaryTests.swift` (임시 SQLite와 메모리 SwiftData) |
+| 버전 없는 저장소를 버전 관리 컨테이너로 열기, 스키마 모델 목록 | `SchemaMigrationTests.swift` (임시 디스크 저장소) |
 | 한국어 데이터 원본 파싱·안전한 출력 교체 | `tools/tests/test_build_korean_dict.py` |
 | 뜻 퀴즈 보기, 패턴 상태 | `KanjiPatternTests.swift` |
 | 온보딩 완료 저장·페이지 이동·재열기·설정 이동·작은 화면 전체 표시·가로 탐색 | `KanjiyomiUITests.swift` (로컬 UI 회귀 2개) |

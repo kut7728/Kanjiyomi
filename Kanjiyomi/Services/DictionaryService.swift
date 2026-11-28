@@ -117,6 +117,10 @@ nonisolated final class DictionaryService: @unchecked Sendable {
         defer { lock.unlock() }
         guard let db else { return [] }
 
+        if Self.containsHangul(trimmed) {
+            return koreanSearch(trimmed, limit: limit)
+        }
+
         let hasJapanese = trimmed.unicodeScalars.contains { scalar in
             let v = scalar.value
             return (0x3040...0x30FF).contains(v) || (0x4E00...0x9FFF).contains(v)
@@ -155,6 +159,74 @@ nonisolated final class DictionaryService: @unchecked Sendable {
             }
         }
         return results
+    }
+
+    static func containsHangul(_ text: String) -> Bool {
+        text.unicodeScalars.contains { (0xAC00...0xD7A3).contains($0.value) || (0x3131...0x318E).contains($0.value) }
+    }
+
+    /// Korean meanings live in their own database, so a Hangul query searches there and
+    /// then fills in each hit's part of speech and English gloss from the main dictionary.
+    /// Words whose meaning is exactly the query, or one of its `; ` separated senses, come
+    /// first. Caller holds the lock.
+    private func koreanSearch(_ text: String, limit: Int) -> [DictionaryEntry] {
+        guard let koreanDB else { return [] }
+        let sql = """
+        SELECT written, reading, meaning FROM meanings
+        WHERE meaning LIKE ?2
+        ORDER BY CASE WHEN meaning = ?1 OR meaning LIKE ?1 || ';%'
+                       OR meaning LIKE '%; ' || ?1 OR meaning LIKE '%; ' || ?1 || ';%'
+                  THEN 0 ELSE 1 END,
+                 LENGTH(meaning), LENGTH(written)
+        LIMIT ?3
+        """
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(koreanDB, sql, -1, &stmt, nil) == SQLITE_OK else { return [] }
+        defer { sqlite3_finalize(stmt) }
+        let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+        sqlite3_bind_text(stmt, 1, text, -1, transient)
+        sqlite3_bind_text(stmt, 2, "%\(text)%", -1, transient)
+        sqlite3_bind_int(stmt, 3, Int32(limit))
+
+        var results: [DictionaryEntry] = []
+        while sqlite3_step(stmt) == SQLITE_ROW {
+            let written = columnText(stmt, 0)
+            let reading = columnText(stmt, 1)
+            let meaning = columnText(stmt, 2)
+            let main = mainEntry(written: written, reading: reading)
+            results.append(DictionaryEntry(
+                kanji: main?.kanji ?? (written == reading ? "" : written),
+                reading: reading,
+                partOfSpeech: main?.partOfSpeech ?? "",
+                glossEN: main?.glossEN ?? "",
+                glossKO: meaning
+            ))
+        }
+        return results
+    }
+
+    /// The main dictionary row for a Korean meaning's key. Kana-only words are stored with
+    /// an empty kanji column there, while the Korean table repeats the kana as `written`.
+    private func mainEntry(written: String, reading: String) -> DictionaryEntry? {
+        guard let db else { return nil }
+        let sql = """
+        SELECT kanji, reading, pos, gloss FROM entries
+        WHERE reading = ?2 AND (kanji = ?1 OR kanji = '')
+        ORDER BY kanji = ?1 DESC LIMIT 1
+        """
+        var stmt: OpaquePointer?
+        guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else { return nil }
+        defer { sqlite3_finalize(stmt) }
+        let transient = unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+        sqlite3_bind_text(stmt, 1, written, -1, transient)
+        sqlite3_bind_text(stmt, 2, reading, -1, transient)
+        guard sqlite3_step(stmt) == SQLITE_ROW else { return nil }
+        return DictionaryEntry(
+            kanji: columnText(stmt, 0),
+            reading: columnText(stmt, 1),
+            partOfSpeech: columnText(stmt, 2),
+            glossEN: columnText(stmt, 3)
+        )
     }
 
     private func query(kanji: String) -> DictionaryEntry? {

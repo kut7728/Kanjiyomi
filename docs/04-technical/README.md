@@ -24,7 +24,7 @@
 |---|---|---|
 | TD-01 | SwiftUI + `@Observable`. 외부 패키지 없음 | `Kanjiyomi.xcodeproj/project.pbxproj` |
 | TD-02 | 앱 타깃의 기본 액터 격리는 `MainActor` (`SWIFT_DEFAULT_ACTOR_ISOLATION`), Swift 5.0 | `project.pbxproj` |
-| TD-03 | 앱 데이터는 SwiftData로 기기에만 저장. 마이그레이션 계획(`VersionedSchema`)은 없다 | `Kanjiyomi/KanjiyomiApp.swift` |
+| TD-03 | 앱 데이터는 SwiftData로 기기에만 저장. 스키마는 TD-23으로 버전 관리 | `Kanjiyomi/KanjiyomiApp.swift` |
 | TD-04 | 사전은 번들 SQLite를 읽기 전용으로 연다. 저장소에서는 Git LFS로 관리 | `Kanjiyomi/Services/DictionaryService.swift`, `.gitattributes` |
 | TD-05 | OCR은 iOS 26 이상 `RecognizeDocumentsRequest`(세로쓰기 대응), 그 이하 `VNRecognizeTextRequest`(.accurate) | `Kanjiyomi/Services/OCRService.swift` |
 | TD-06 | 기기 안 생성은 Foundation Models의 guided generation(`@Generable`), greedy 샘플링. 쓸 수 있을 때만 | `Kanjiyomi/Services/MeaningService.swift` |
@@ -70,6 +70,12 @@
 |---|---|---|
 | TD-22 | 완료 여부는 `@AppStorage("hasCompletedOnboarding")`에 저장하고 `ContentView`에서 최초 전체 화면을 제어한다. 재열기는 설정의 별도 표시 상태를 사용한다. AI 상태는 기존 가용성 확인만 재사용하며 네트워크·키 저장·모드 변경 없이 안내한다 | 구현 완료 (2026-10-16) |
 
+## 스키마 버전 관리·한국어 검색 (2026-11-29)
+
+| ID | 결정 | 상태 |
+|---|---|---|
+| TD-23 | 현재 5개 모델을 `KanjiyomiSchemaV1`(`VersionedSchema`, 1.0.0)로 고정하고 `KanjiyomiMigrationPlan`(단계 없음)으로 컨테이너를 연다(`ModelContainer.kanjiyomi`). 모델을 바꿀 때는 V2 스키마와 마이그레이션 단계를 함께 추가한다 | 구현, 버전 없는 기존 저장소가 데이터 그대로 열리는 것을 단위 테스트와 시뮬레이터(기존 단어 17개 유지)로 확인 |
+| TD-24 | 한글이 들어간 검색어는 `korean.sqlite`의 `meanings.meaning`을 부분 일치로 찾는다. 뜻이 검색어와 같거나 `; `로 나뉜 뜻 하나와 같으면 먼저, 그다음 짧은 뜻 순. 품사·영어 뜻은 JMdict에서 표기+읽기로 채우고(가나 단어는 JMdict 표기가 빈 값), 없으면 한국어 뜻만 보인다 | 구현, 단위 테스트 |
+
 ## 결정 대기
 
-- SwiftData 스키마가 바뀔 때의 마이그레이션 방식
