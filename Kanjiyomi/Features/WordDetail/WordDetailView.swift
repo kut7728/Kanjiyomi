@@ -69,6 +69,12 @@ struct WordDetailView: View {
                                     .font(KYFont.caption())
                                     .foregroundStyle(KYColor.textSecondary)
                             }
+
+                            Divider()
+                                .overlay(KYColor.separator)
+                                .padding(.vertical, 4)
+
+                            vocabularyRow
                         }
                     }
 
@@ -127,23 +133,6 @@ struct WordDetailView: View {
                         }
                     }
 
-                    if let originScan {
-                        KYSecondaryButton("이 단어가 나온 스캔 보기", systemImage: "text.viewfinder") {
-                            openScan(originScan)
-                        }
-                    }
-
-                    if isSaved {
-                        Text("단어장에 저장됨")
-                            .font(KYFont.callout())
-                            .foregroundStyle(KYColor.success)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
-                    } else {
-                        KYPrimaryButton("단어장에 저장", systemImage: "bookmark.fill") {
-                            saveToVocabulary()
-                        }
-                    }
                 }
                 .padding(20)
             }
@@ -170,6 +159,32 @@ struct WordDetailView: View {
             )
         }
         .task { await loadExamples() }
+    }
+
+    /// Saved state and the action it allows share one row, so the button sits next to
+    /// the words that explain it instead of on a line of its own at the bottom.
+    private var vocabularyRow: some View {
+        HStack(spacing: 10) {
+            Image(systemName: isSaved ? "checkmark.circle.fill" : "bookmark")
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(isSaved ? KYColor.success : KYColor.textSecondary)
+            Text(isSaved ? "단어장에 저장됨" : "아직 단어장에 없어요")
+                .font(KYFont.callout())
+                .foregroundStyle(isSaved ? KYColor.success : KYColor.textSecondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+            Spacer(minLength: 8)
+            if !isSaved {
+                KYCompactButton("저장", systemImage: "bookmark.fill") {
+                    saveToVocabulary()
+                }
+            } else if let originScan {
+                KYCompactButton("스캔 보기", systemImage: "text.viewfinder", isProminent: false) {
+                    openScan(originScan)
+                }
+                .accessibilityLabel("이 단어가 나온 스캔 보기")
+            }
+        }
     }
 
     private func copyJapanese(_ text: String) {

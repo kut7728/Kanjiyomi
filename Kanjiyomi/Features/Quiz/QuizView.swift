@@ -281,31 +281,29 @@ struct QuizView: View {
                     }
                     .pickerStyle(.segmented)
 
-                    Text(setupCaption)
-                        .font(KYFont.caption())
-                        .foregroundStyle(KYColor.textSecondary)
+                    // The caption says what pressing start will do, so the button sits on
+                    // the same row instead of alone under the cards.
+                    HStack(alignment: .center, spacing: 12) {
+                        Text(canStart ? setupCaption : "뜻 퀴즈는 단어가 4개 이상 필요해요.")
+                            .font(KYFont.caption())
+                            .foregroundStyle(canStart ? KYColor.textSecondary : KYColor.danger)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        KYCompactButton("시작", systemImage: "play.fill", isEnabled: canStart) {
+                            viewModel.start(
+                                with: words,
+                                catalog: DictionaryService.shared,
+                                modelContext: modelContext
+                            )
+                        }
+                        .accessibilityLabel("퀴즈 시작")
+                    }
                 }
-            }
-
-            if words.count < 4, viewModel.mode != .readingInference {
-                Text("뜻 퀴즈는 단어가 4개 이상 필요해요.")
-                    .font(KYFont.callout())
-                    .foregroundStyle(KYColor.textSecondary)
             }
 
             PatternProgressCard(count: KanjiPatternStore.discoveredCount(in: patterns))
 
-            KYPrimaryButton(
-                "퀴즈 시작",
-                systemImage: "play.fill",
-                isEnabled: viewModel.mode == .readingInference || words.count >= 4
-            ) {
-                viewModel.start(
-                    with: words,
-                    catalog: DictionaryService.shared,
-                    modelContext: modelContext
-                )
-            }
+            Spacer(minLength: 0)
         }
         .padding(20)
     }
@@ -413,6 +411,10 @@ struct QuizView: View {
         case .meaningToWord: return "이 뜻에 맞는 단어는?"
         case .readingInference: return "이 단어는 어떻게 읽을까요?"
         }
+    }
+
+    private var canStart: Bool {
+        viewModel.mode == .readingInference || words.count >= 4
     }
 
     private var setupCaption: String {

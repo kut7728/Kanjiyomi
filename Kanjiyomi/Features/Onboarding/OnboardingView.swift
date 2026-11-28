@@ -32,7 +32,6 @@ struct OnboardingView: View {
         .background(KYColor.background.ignoresSafeArea())
         .foregroundStyle(KYColor.textPrimary)
         .safeAreaInset(edge: .bottom, spacing: 0) { controls }
-        .preferredColorScheme(.light)
         .tint(KYColor.primary)
         .interactiveDismissDisabled()
         .onAppear { refreshAvailability() }

@@ -246,11 +246,13 @@ struct ScanView: View {
                     .font(KYFont.caption())
                     .foregroundStyle(KYColor.textSecondary)
 
-                KYPrimaryButton("카메라로 촬영", systemImage: "camera.fill") {
-                    openCamera()
-                }
-                KYSecondaryButton("앨범에서 선택", systemImage: "photo.on.rectangle") {
-                    showLibrary = true
+                HStack(spacing: 10) {
+                    KYPrimaryButton("카메라로 촬영", systemImage: "camera.fill") {
+                        openCamera()
+                    }
+                    KYSecondaryButton("앨범에서 선택", systemImage: "photo.on.rectangle") {
+                        showLibrary = true
+                    }
                 }
             }
         }

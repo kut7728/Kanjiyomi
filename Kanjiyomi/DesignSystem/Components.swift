@@ -18,7 +18,71 @@ struct KYCard<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(KYColor.card)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .shadow(color: Color.black.opacity(0.06), radius: 12, x: 0, y: 4)
+            .overlay {
+                if colorScheme == .dark {
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .strokeBorder(KYColor.separator, lineWidth: 1)
+                }
+            }
+            .shadow(color: Color.black.opacity(colorScheme == .dark ? 0 : 0.06), radius: 12, x: 0, y: 4)
+    }
+
+    @Environment(\.colorScheme) private var colorScheme
+}
+
+/// A small capsule button meant to sit at the end of a row, next to the text it acts on,
+/// rather than taking a full-width line of its own.
+struct KYCompactButton: View {
+    let title: String
+    let systemImage: String?
+    let isProminent: Bool
+    let isEnabled: Bool
+    let action: () -> Void
+
+    init(
+        _ title: String,
+        systemImage: String? = nil,
+        isProminent: Bool = true,
+        isEnabled: Bool = true,
+        action: @escaping () -> Void
+    ) {
+        self.title = title
+        self.systemImage = systemImage
+        self.isProminent = isProminent
+        self.isEnabled = isEnabled
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                if let systemImage {
+                    Image(systemName: systemImage)
+                        .font(.system(size: 13, weight: .bold))
+                }
+                Text(title)
+                    .font(KYFont.callout())
+                    .fontWeight(.semibold)
+            }
+            .lineLimit(1)
+            .fixedSize()
+            .foregroundStyle(foreground)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .background(background, in: Capsule())
+        }
+        .disabled(!isEnabled)
+        .buttonStyle(.plain)
+    }
+
+    private var foreground: Color {
+        guard isEnabled else { return KYColor.textSecondary }
+        return isProminent ? .white : KYColor.primary
+    }
+
+    private var background: Color {
+        guard isEnabled else { return KYColor.textSecondary.opacity(0.18) }
+        return isProminent ? KYColor.primary : KYColor.primary.opacity(0.14)
     }
 }
 
@@ -187,7 +251,7 @@ struct KYCopyToast: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(KYColor.textPrimary.opacity(0.88))
+            .background(KYColor.toast.opacity(0.92))
             .clipShape(Capsule())
             .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
             .transition(.move(edge: .bottom).combined(with: .opacity))

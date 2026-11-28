@@ -175,12 +175,12 @@ struct RegionSelectView: View {
             )
         }
 
-        // Dashed and open while it is still being drawn, so it reads as unfinished.
+        // White and open while it is still being drawn, so it reads as unfinished.
         if stroke.count >= 2 {
             context.stroke(
                 projection.openPath(stroke),
                 with: .color(.white),
-                style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round, dash: [7, 5])
+                style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)
             )
         }
     }
