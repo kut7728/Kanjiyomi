@@ -15,12 +15,32 @@ jobs:
         with:
           lfs: false
 
+      # Runner images change which simulators ship, so pick whatever iPhone simulator the
+      # selected Xcode can run, downloading the iOS platform only when there is none.
+      - name: Pick a simulator
+        run: |
+          find_sim() {
+            xcodebuild -project Kanjiyomi.xcodeproj -scheme Kanjiyomi -showdestinations 2>/dev/null \
+              | grep 'platform:iOS Simulator' \
+              | sed -nE 's/.*id:([0-9A-F-]{36}).*/\1/p' | head -n 1
+          }
+          sim=$(find_sim)
+          if [ -z "$sim" ]; then
+            xcodebuild -downloadPlatform iOS
+            runtime=$(xcrun simctl list runtimes iOS -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"]]; print(r[-1]["identifier"])')
+            devtype=$(xcrun simctl list devicetypes -j | python3 -c 'import json,sys; d=[x for x in json.load(sys.stdin)["devicetypes"] if x["name"].startswith("iPhone")]; print(max(d, key=lambda x: x["minRuntimeVersion"])["identifier"])')
+            xcrun simctl create ci-iphone "$devtype" "$runtime"
+            sim=$(find_sim)
+          fi
+          test -n "$sim"
+          echo "SIM_ID=$sim" >> "$GITHUB_ENV"
+
       - name: Run unit tests
         run: |
           xcodebuild test \
             -project Kanjiyomi.xcodeproj \
             -scheme Kanjiyomi \
-            -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
+            -destination "id=$SIM_ID" \
             -only-testing:KanjiyomiTests \
             CODE_SIGNING_ALLOWED=NO
 
