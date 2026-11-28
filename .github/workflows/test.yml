@@ -24,13 +24,22 @@ jobs:
               | grep 'platform:iOS Simulator' \
               | sed -nE 's/.*id:([0-9A-F-]{36}).*/\1/p' | head -n 1
           }
-          sim=$(find_sim)
-          if [ -z "$sim" ]; then
-            xcodebuild -downloadPlatform iOS
-            runtime=$(xcrun simctl list runtimes iOS -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"]]; print(r[-1]["identifier"])')
-            devtype=$(xcrun simctl list devicetypes -j | python3 -c 'import json,sys; d=[x for x in json.load(sys.stdin)["devicetypes"] if x["name"].startswith("iPhone")]; print(max(d, key=lambda x: x["minRuntimeVersion"])["identifier"])')
-            xcrun simctl create ci-iphone "$devtype" "$runtime"
+          # Listing wakes CoreSimulatorService, which can lag on a fresh runner.
+          xcrun simctl list runtimes
+          sim=""
+          for attempt in 1 2 3; do
             sim=$(find_sim)
+            [ -n "$sim" ] && break
+            sleep 15
+          done
+          if [ -z "$sim" ]; then
+            xcodebuild -downloadPlatform iOS || echo "downloadPlatform failed; trying installed runtimes"
+            runtime=$(xcrun simctl list runtimes iOS -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["isAvailable"]]; print(r[-1]["identifier"] if r else "")')
+            devtype=$(xcrun simctl list devicetypes -j | python3 -c 'import json,sys; d=[x for x in json.load(sys.stdin)["devicetypes"] if x["name"].startswith("iPhone")]; print(max(d, key=lambda x: x["minRuntimeVersion"])["identifier"])')
+            if [ -n "$runtime" ]; then
+              xcrun simctl create ci-iphone "$devtype" "$runtime"
+              sim=$(find_sim)
+            fi
           fi
           test -n "$sim"
           echo "SIM_ID=$sim" >> "$GITHUB_ENV"
