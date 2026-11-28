@@ -70,6 +70,9 @@ struct KYCompactButton: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 9)
             .background(background, in: Capsule())
+            // The capsule stays compact, but the tappable area meets the 44pt minimum.
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
         }
         .disabled(!isEnabled)
         .buttonStyle(.plain)

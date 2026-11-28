@@ -354,15 +354,21 @@ struct QuizView: View {
                 }
             }
 
-            if viewModel.selectedChoice != nil {
-                if let message = viewModel.lastSuccessMessage {
-                    Text(message)
+            if let selected = viewModel.selectedChoice {
+                // The verdict and the way forward share one row instead of a lone
+                // full-width button under the choices.
+                let isCorrect = selected == question.answer
+                HStack(spacing: 12) {
+                    Text(feedback(isCorrect: isCorrect, answer: question.answer))
                         .font(KYFont.callout())
-                        .foregroundStyle(KYColor.success)
+                        .foregroundStyle(isCorrect ? KYColor.success : KYColor.danger)
+                        .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                KYPrimaryButton(viewModel.currentIndex + 1 >= viewModel.questions.count ? "결과 보기" : "다음") {
-                    viewModel.next()
+                    KYCompactButton(
+                        viewModel.currentIndex + 1 >= viewModel.questions.count ? "결과 보기" : "다음"
+                    ) {
+                        viewModel.next()
+                    }
                 }
             }
 
@@ -384,22 +390,26 @@ struct QuizView: View {
                     Text(resultMessage)
                         .font(KYFont.callout())
                         .foregroundStyle(KYColor.textPrimary)
+                    // Next steps sit inside the card that explains the score.
+                    HStack(spacing: 10) {
+                        KYCompactButton("모드 선택", isProminent: false) {
+                            viewModel.reset()
+                        }
+                        .accessibilityLabel("모드 선택으로")
+                        KYCompactButton("다시 풀기", systemImage: "arrow.clockwise") {
+                            viewModel.start(
+                                with: words,
+                                catalog: DictionaryService.shared,
+                                modelContext: modelContext
+                            )
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity)
             }
 
             PatternProgressCard(count: KanjiPatternStore.discoveredCount(in: patterns))
 
-            KYPrimaryButton("다시 풀기", systemImage: "arrow.clockwise") {
-                viewModel.start(
-                    with: words,
-                    catalog: DictionaryService.shared,
-                    modelContext: modelContext
-                )
-            }
-            KYSecondaryButton("모드 선택으로") {
-                viewModel.reset()
-            }
             Spacer()
         }
         .padding(20)
@@ -438,11 +448,16 @@ struct QuizView: View {
                 .font(KYFont.callout())
                 .foregroundStyle(KYColor.textSecondary)
                 .multilineTextAlignment(.center)
-            KYSecondaryButton("모드 선택으로") {
+            KYCompactButton("모드 선택으로", isProminent: false) {
                 viewModel.reset()
             }
         }
         .padding(40)
+    }
+
+    private func feedback(isCorrect: Bool, answer: String) -> String {
+        if isCorrect { return viewModel.lastSuccessMessage ?? "정답이에요!" }
+        return "정답: \(answer)"
     }
 
     private var resultMessage: String {
