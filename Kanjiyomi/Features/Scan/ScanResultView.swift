@@ -14,9 +14,12 @@ struct ScanResultView: View {
     /// The list opens over the whole screen. The photo is only worth room once there is a
     /// word to point at, and by then it is magnified rather than shown whole.
     @State private var isExpanded = true
-    @State private var dragTranslation: CGFloat = 0
+    /// The live drag, or nil when there is none. Gesture state resets itself when a drag is
+    /// cancelled as well as when it ends; a cancelled drag never reaches `onEnded`, so plain
+    /// state could be left mid-drag and keep the sheet from moving again.
+    @GestureState(resetTransaction: Transaction(animation: .spring(response: 0.38, dampingFraction: 0.85)))
+    private var sheetDrag: CGFloat?
     @State private var listOffset: CGFloat = 0
-    @State private var isDraggingSheet = false
     @State private var toastMessage: String?
     @State private var toastTask: Task<Void, Never>?
     @State private var suppressNextRowTap = false
@@ -85,9 +88,15 @@ struct ScanResultView: View {
         return Self.tabBarClearance + accessory + 24
     }
 
+    private var isDraggingSheet: Bool { sheetDrag != nil }
+
     private func resolvedHeight(collapsed: CGFloat, expanded: CGFloat) -> CGFloat {
-        let base = isExpanded ? expanded : collapsed
-        return min(max(base - dragTranslation, collapsed), expanded)
+        SheetDrag.height(
+            isExpanded: isExpanded,
+            translation: sheetDrag,
+            collapsed: collapsed,
+            expanded: expanded
+        )
     }
 
     // MARK: - Image
@@ -369,34 +378,33 @@ struct ScanResultView: View {
 
     private func dragGesture(collapsed: CGFloat, expanded: CGFloat, fromList: Bool) -> some Gesture {
         DragGesture(minimumDistance: fromList ? 6 : 0)
-            .onChanged { value in
-                if !isDraggingSheet {
-                    guard canStartSheetDrag(translation: value.translation.height, fromList: fromList) else {
+            .updating($sheetDrag) { value, state, _ in
+                let translation = value.translation.height
+                if state == nil {
+                    guard canStartSheetDrag(translation: translation, fromList: fromList) else {
                         return
                     }
-                    isDraggingSheet = true
                 }
-                dragTranslation = value.translation.height
+                state = translation
             }
             .onEnded { value in
-                guard isDraggingSheet else { return }
-                let threshold: CGFloat = 60
+                // Gesture state is already reset here, so ask the start rule again. The list
+                // cannot scroll while the sheet is being dragged, so its answer is unchanged.
+                let translation = value.translation.height
+                guard canStartSheetDrag(translation: translation, fromList: fromList) else { return }
                 withAnimation(.spring(response: 0.38, dampingFraction: 0.85)) {
-                    if value.translation.height < -threshold {
-                        isExpanded = true
-                    } else if value.translation.height > threshold {
-                        isExpanded = false
-                    }
-                    dragTranslation = 0
+                    isExpanded = SheetDrag.settled(isExpanded: isExpanded, translation: translation)
                 }
-                isDraggingSheet = false
             }
     }
 
     private func canStartSheetDrag(translation: CGFloat, fromList: Bool) -> Bool {
-        guard fromList else { return true }
-        // Only take over when the expanded list can no longer scroll up.
-        return isExpanded && listOffset <= 0.5 && translation > 0
+        SheetDrag.canStart(
+            translation: translation,
+            fromList: fromList,
+            isExpanded: isExpanded,
+            listOffset: listOffset
+        )
     }
 
     private func wordRow(_ word: RecognizedWord) -> some View {
