@@ -1,5 +1,5 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/kut7728/Kanjiyomi/main/Kanjiyomi/Assets.xcassets/AppIcon.appiconset/Kanjiyomi-AppIcon.png" alt="Kanjiyomi 앱 아이콘" width="120"><br>
+  <img src="https://raw.githubusercontent.com/kut7728/Kanjiyomi/main/Kanjiyomi/Assets.xcassets/AppIcon.appiconset/Kanjiyomi-AppIcon.png" alt="Kanjiyomi 앱 아이콘" width="96"><br>
   Kanjiyomi
 </h1>
 
@@ -25,7 +25,7 @@
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/kut7728/Kanjiyomi/main/docs/03-design/screenshots/readme/hero.gif" alt="일본 전단지 사진을 고르면 단어가 나뉘고, 단어를 탭하면 사진 속 위치와 뜻이 뜨고, 단어장에 저장되는 흐름" width="860">
+  <img src="https://raw.githubusercontent.com/kut7728/Kanjiyomi/main/docs/03-design/screenshots/readme/hero.gif" alt="일본 전단지 사진을 고르면 단어가 나뉘고, 단어를 탭하면 사진 속 위치와 뜻이 뜨고, 단어장에 저장되는 흐름" width="760">
 </p>
 
 <p align="center">
@@ -43,7 +43,7 @@ Kanjiyomi는 문장을 통째로 번역하지 않아요. **단어로 쪼개서**
 
 ## 이렇게 써요
 
-<img align="right" src="https://raw.githubusercontent.com/kut7728/Kanjiyomi/main/docs/03-design/screenshots/readme/light-result.png" alt="스캔 결과: 인식된 단어 목록" width="230">
+<img align="right" src="https://raw.githubusercontent.com/kut7728/Kanjiyomi/main/docs/03-design/screenshots/readme/light-result.png" alt="스캔 결과: 인식된 단어 목록" width="200">
 
 ### 📷 찍으면 단어로 나뉘어요
 
@@ -54,7 +54,7 @@ Kanjiyomi는 문장을 통째로 번역하지 않아요. **단어로 쪼개서**
 
 <br clear="right">
 
-<img align="left" src="https://raw.githubusercontent.com/kut7728/Kanjiyomi/main/docs/03-design/screenshots/readme/light-highlight.png" alt="단어를 탭하면 사진 속 위치가 확대되고 말풍선에 뜻이 뜬다" width="230">
+<img align="left" src="https://raw.githubusercontent.com/kut7728/Kanjiyomi/main/docs/03-design/screenshots/readme/light-highlight.png" alt="단어를 탭하면 사진 속 위치가 확대되고 말풍선에 뜻이 뜬다" width="200">
 
 ### 👆 누르면 그 자리로
 
@@ -65,7 +65,7 @@ Kanjiyomi는 문장을 통째로 번역하지 않아요. **단어로 쪼개서**
 
 <br clear="left">
 
-<img align="right" src="https://raw.githubusercontent.com/kut7728/Kanjiyomi/main/docs/03-design/screenshots/readme/light-detail.png" alt="단어 상세: 駅前, えきまえ, 에키마에, 역 앞, 구성 한자" width="230">
+<img align="right" src="https://raw.githubusercontent.com/kut7728/Kanjiyomi/main/docs/03-design/screenshots/readme/light-detail.png" alt="단어 상세: 駅前, えきまえ, 에키마에, 역 앞, 구성 한자" width="200">
 
 ### 🔊 뜻과 한글 발음, 한자까지
 
@@ -76,7 +76,7 @@ Kanjiyomi는 문장을 통째로 번역하지 않아요. **단어로 쪼개서**
 
 <br clear="right">
 
-<img align="left" src="https://raw.githubusercontent.com/kut7728/Kanjiyomi/main/docs/03-design/screenshots/readme/light-quiz.png" alt="단어장 단어로 푸는 4지선다 퀴즈" width="230">
+<img align="left" src="https://raw.githubusercontent.com/kut7728/Kanjiyomi/main/docs/03-design/screenshots/readme/light-quiz.png" alt="단어장 단어로 푸는 4지선다 퀴즈" width="200">
 
 ### 🔖 모아서, 다시 만나요
 
