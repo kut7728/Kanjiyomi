@@ -16,6 +16,7 @@
 | [display-rules.md](display-rules.md) | 여러 화면에 공통인 표시 규칙 |
 | [visual-design.md](visual-design.md) | 색·글자·컴포넌트·아이콘 |
 | [screenshots/](screenshots/) | 시뮬레이터 스크린샷 (2026-10-04, iPhone 17 Pro, ChatGPT 모드) |
+| [screenshots/readme/](screenshots/readme/) | README용 히어로 GIF·MP4, 기능 캡처, 라이트/다크 비교 이미지 (2026-11-29, iPhone 17 Pro, iOS 27.2, 사전 모드, 샘플 전단지) |
 
 알림·위젯·공유 확장은 없어서 `notifications.md`는 만들지 않았습니다. HTML 미리보기도 없습니다.
 
