@@ -6,10 +6,7 @@
 
 **일본 전단지·간판을 찍으면 단어별 뜻과 한글 발음이 뜨고, 단어장과 퀴즈로 복습하는 iOS 앱**
 
-[![iOS 18.0+](https://img.shields.io/badge/iOS-18.0%2B-000000?logo=apple&logoColor=white)](#빌드)
-[![Swift](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)](#기술-스택)
-[![Test](https://github.com/kut7728/Kanjiyomi/actions/workflows/test.yml/badge.svg)](https://github.com/kut7728/Kanjiyomi/actions/workflows/test.yml)
-![External packages: 0](https://img.shields.io/badge/external%20packages-0-2ea44f)
+[![iOS 18.0+](https://img.shields.io/badge/iOS-18.0%2B-000000?logo=apple&logoColor=white)](#빌드) [![Swift](https://img.shields.io/badge/Swift-SwiftUI-F05138?logo=swift&logoColor=white)](#기술-스택) [![Test](https://github.com/kut7728/Kanjiyomi/actions/workflows/test.yml/badge.svg)](https://github.com/kut7728/Kanjiyomi/actions/workflows/test.yml) ![External packages: 0](https://img.shields.io/badge/external%20packages-0-2ea44f)
 
 한국어 | [日本語](README.ja.md) | [English summary](#english-summary)
 
