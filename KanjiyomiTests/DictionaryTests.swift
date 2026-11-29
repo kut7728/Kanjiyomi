@@ -34,7 +34,9 @@ struct DictionaryTests {
                     ('人気', 'にんき', '인기'),
                     ('利用', 'りよう', '이용'),
                     ('買い物', 'かいもの', '쇼핑'),
-                    ('ありがとう', 'ありがとう', '고마워');
+                    ('ありがとう', 'ありがとう', '고마워'),
+                    ('割引券', 'わりびきけん', '할인권'),
+                    ('割引', 'わりびき', '할인; 디스카운트');
                 """)
             dictionary = DictionaryService(databaseURL: main, koreanURL: korean)
         }
@@ -70,6 +72,37 @@ struct DictionaryTests {
         #expect(readings.first { $0.reading == "ひとけ" }?.glossKO == "")
         #expect(fixture.dictionary.lookup(surface: "ありがとう", lemma: "ありがとう")?.glossKO == "고마워")
         #expect(fixture.dictionary.lookup(surface: "お買い物", lemma: "お買い物")?.glossKO == "쇼핑")
+    }
+
+    @Test func searchesByKoreanMeaning() throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        let halfPrice = fixture.dictionary.search("반값")
+        #expect(halfPrice.count == 1)
+        #expect(halfPrice.first?.kanji == "半額")
+        #expect(halfPrice.first?.glossEN == "half price")
+        #expect(halfPrice.first?.partOfSpeech == "noun")
+
+        // Kana-only words have no kanji in the main dictionary.
+        let thanks = fixture.dictionary.search("고마워").first
+        #expect(thanks?.kanji == "")
+        #expect(thanks?.reading == "ありがとう")
+        #expect(thanks?.glossEN == "thank you")
+
+        // An exact sense outranks a longer meaning that merely contains the query, and a
+        // word missing from the main dictionary still shows its Korean meaning.
+        let discount = fixture.dictionary.search("할인")
+        #expect(discount.map(\.kanji) == ["割引", "割引券"])
+        #expect(discount.last?.displayMeaning == "할인권")
+
+        #expect(fixture.dictionary.search("없는말").isEmpty)
+    }
+
+    @Test func detectsHangulQueries() {
+        #expect(DictionaryService.containsHangul("할인"))
+        #expect(DictionaryService.containsHangul("ㅎ"))
+        #expect(!DictionaryService.containsHangul("割引"))
+        #expect(!DictionaryService.containsHangul("discount"))
     }
 
     @Test func keepsEnglishWhenKoreanIsMissingOrUnavailable() throws {

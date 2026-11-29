@@ -47,7 +47,7 @@ struct DictionarySearchView: View {
         .searchable(
             text: $query,
             placement: .navigationBarDrawer(displayMode: .always),
-            prompt: "일본어 단어 또는 영어 뜻"
+            prompt: "일본어 단어, 한국어 또는 영어 뜻"
         )
         .onChange(of: query) { _, newValue in
             scheduleSearch(newValue)
@@ -65,12 +65,21 @@ struct DictionarySearchView: View {
             Text(query.isEmpty ? "단어를 검색해 보세요" : "검색 결과가 없어요")
                 .font(KYFont.headline())
                 .foregroundStyle(KYColor.textPrimary)
-            Text("한자·가나 또는 영어 뜻으로 찾을 수 있어요.")
+            Text(hint)
                 .font(KYFont.callout())
                 .foregroundStyle(KYColor.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .padding(40)
+    }
+
+    /// The bundled Korean dictionary covers only part of the vocabulary, so a Korean query
+    /// that finds nothing points to the English meanings, which cover every entry.
+    private var hint: String {
+        if !query.isEmpty, DictionaryService.containsHangul(query) {
+            return "한국어 사전에는 일부 단어만 있어요. 영어 뜻으로도 검색해 보세요."
+        }
+        return "한자·가나, 한국어 또는 영어 뜻으로 찾을 수 있어요."
     }
 
     private func row(for entry: DictionaryEntry) -> some View {
