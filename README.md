@@ -29,6 +29,7 @@
 </p>
 
 <p align="center">
+  <a href="https://apps.apple.com/kr/app/kanjiyomi-%EC%9D%BC%EC%83%81-%EC%86%8D-%ED%95%9C%EC%9E%90%EB%A1%9C-%EA%B3%B5%EB%B6%80%ED%95%98%EA%B8%B0/id6823233324">App Store에서 다운로드</a> ·
   <a href="https://github.com/kut7728/Kanjiyomi/blob/main/docs/03-design/screenshots/readme/hero.mp4?raw=true">데모 영상 (MP4)</a> ·
   <a href="https://kut7728.github.io/Kanjiyomi/">앱 소개 페이지</a>
 </p>
